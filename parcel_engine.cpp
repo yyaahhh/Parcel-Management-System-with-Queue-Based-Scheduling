@@ -13,13 +13,15 @@
 #include <ctime>
 #include <map>
 
+using namespace std;
+
 // ---------- Data Structures ----------
 
 struct Parcel {
     int token;
-    std::string name;
-    std::string phone;
-    std::string arrivalTime;
+    string name;
+    string phone;
+    string arrivalTime;
     int priority;       // 0 = normal, 1 = urgent
     int insertOrder;    // used to break ties in priority queue
 
@@ -33,8 +35,8 @@ struct Parcel {
 
 // ---------- Global State ----------
 
-std::queue<Parcel> normalQueue;
-std::priority_queue<Parcel> urgentQueue;
+queue<Parcel> normalQueue;
+priority_queue<Parcel> urgentQueue;
 
 int tokenCounter = 100;   // tokens start at 100
 int insertOrderCounter = 0;
@@ -65,29 +67,29 @@ int getCurrentHour() {
 }
 
 // Format minutes offset from now as HH:MM string
-std::string minutesToTimeSlot(const std::string& arrivalTime, int waitMinutes) {
+string minutesToTimeSlot(const string& arrivalTime, int waitMinutes) {
     // Parse arrival time (expected format: HH:MM)
     int h = 0, m = 0;
     if (arrivalTime.size() >= 5) {
-        h = std::stoi(arrivalTime.substr(0, 2));
-        m = std::stoi(arrivalTime.substr(3, 2));
+        h = stoi(arrivalTime.substr(0, 2));
+        m = stoi(arrivalTime.substr(3, 2));
     }
     m += waitMinutes;
     h += m / 60;
     m = m % 60;
     h = h % 24;
 
-    std::ostringstream oss;
-    oss << std::setw(2) << std::setfill('0') << h << ":"
-        << std::setw(2) << std::setfill('0') << m;
+    ostringstream oss;
+    oss << setw(2) << setfill('0') << h << ":"
+        << setw(2) << setfill('0') << m;
     return oss.str();
 }
 
 // ---------- Core Operations ----------
 
 // Add a new parcel and return its token info as a structured string
-std::string addParcel(const std::string& name, const std::string& phone,
-                      const std::string& arrivalTime, int priority) {
+string addParcel(const string& name, const string& phone,
+                      const string& arrivalTime, int priority) {
     Parcel p;
     p.token       = tokenCounter++;
     p.name        = name;
@@ -111,7 +113,7 @@ std::string addParcel(const std::string& name, const std::string& phone,
     float svcTime = avgServiceTime(hour);
     int waitMinutes = (int)(positionAhead * svcTime);
 
-    std::string pickupSlot = minutesToTimeSlot(arrivalTime, waitMinutes);
+    string pickupSlot = minutesToTimeSlot(arrivalTime, waitMinutes);
     int counter = assignCounter(priority, queueSize + 1);
 
     // Insert into the right queue
@@ -121,7 +123,7 @@ std::string addParcel(const std::string& name, const std::string& phone,
         normalQueue.push(p);
 
     // Structured output — Python will parse this
-    std::ostringstream out;
+    ostringstream out;
     out << "TOKEN=" << p.token << "\n"
         << "NAME=" << p.name << "\n"
         << "PHONE=" << p.phone << "\n"
@@ -135,7 +137,7 @@ std::string addParcel(const std::string& name, const std::string& phone,
 }
 
 // Serve the next parcel (priority first, then FIFO)
-std::string serveNext() {
+string serveNext() {
     Parcel p;
     bool found = false;
 
@@ -151,7 +153,7 @@ std::string serveNext() {
 
     if (!found) return "QUEUE_EMPTY\n";
 
-    std::ostringstream out;
+    ostringstream out;
     out << "SERVED_TOKEN=" << p.token << "\n"
         << "SERVED_NAME=" << p.name << "\n"
         << "SERVED_PRIORITY=" << (p.priority == 1 ? "URGENT" : "NORMAL") << "\n";
@@ -159,8 +161,8 @@ std::string serveNext() {
 }
 
 // View current queue status
-std::string viewQueue() {
-    std::ostringstream out;
+string viewQueue() {
+    ostringstream out;
     out << "URGENT_COUNT=" << urgentQueue.size() << "\n"
         << "NORMAL_COUNT=" << normalQueue.size() << "\n"
         << "TOTAL=" << (urgentQueue.size() + normalQueue.size()) << "\n";
@@ -176,8 +178,8 @@ std::string viewQueue() {
 
 // Mark a token as no-show (we just log it; removal from mid-queue is complex,
 // so we flag it for Python to handle display)
-std::string markNoShow(int token) {
-    std::ostringstream out;
+string markNoShow(int token) {
+    ostringstream out;
     out << "NO_SHOW_TOKEN=" << token << "\n"
         << "ACTION=FLAGGED\n";
     return out.str();
@@ -186,47 +188,47 @@ std::string markNoShow(int token) {
 // ---------- Main: Command Dispatcher ----------
 
 int main() {
-    std::string command;
+    string command;
 
     // Read commands from stdin until EOF
-    while (std::getline(std::cin, command)) {
+    while (getline(cin, command)) {
         if (command.empty()) continue;
 
-        std::istringstream ss(command);
-        std::string cmd;
+        istringstream ss(command);
+        string cmd;
         ss >> cmd;
 
         if (cmd == "ADD") {
             // Format: ADD <name> <phone> <arrival_HH:MM> <priority>
-            std::string name, phone, arrival;
+            string name, phone, arrival;
             int priority;
             ss >> name >> phone >> arrival >> priority;
-            std::cout << addParcel(name, phone, arrival, priority);
-            std::cout << "END\n";
+            cout << addParcel(name, phone, arrival, priority);
+            cout << "END\n";
 
         } else if (cmd == "SERVE") {
-            std::cout << serveNext();
-            std::cout << "END\n";
+            cout << serveNext();
+            cout << "END\n";
 
         } else if (cmd == "VIEW") {
-            std::cout << viewQueue();
-            std::cout << "END\n";
+            cout << viewQueue();
+            cout << "END\n";
 
         } else if (cmd == "NOSHOW") {
             int token;
             ss >> token;
-            std::cout << markNoShow(token);
-            std::cout << "END\n";
+            cout << markNoShow(token);
+            cout << "END\n";
 
         } else if (cmd == "EXIT") {
             break;
 
         } else {
-            std::cout << "ERROR=Unknown command: " << cmd << "\n";
-            std::cout << "END\n";
+            cout << "ERROR=Unknown command: " << cmd << "\n";
+            cout << "END\n";
         }
 
-        std::cout.flush();
+        cout.flush();
     }
 
     return 0;
