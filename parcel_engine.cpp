@@ -12,7 +12,6 @@
 #include <iomanip>
 #include <ctime>
 #include <map>
-
 using namespace std;
 
 // ---------- Data Structures ----------
