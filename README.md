@@ -74,7 +74,7 @@ Both files must be in the **same directory**.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   📱 SMS sent to 9988776655
-  Hello Yash Patel, your parcel is ready.
+  Hello XYZ , your parcel is ready.
   Token #100. Please collect it at 17:10
   from Counter 2. Estimated wait: 0 minute(s).
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
